@@ -11,7 +11,7 @@ import { Skateboard, WHEEL_FRONT_LABEL, WHEEL_REAR_LABEL } from './Skateboard';
 import type { Transform } from './Skateboard';
 import { TERRAIN_LABEL, Terrain, computeDeathY } from './Terrain';
 import { TrickTracker } from './TrickTracker';
-import type { TrickEvent } from './TrickTracker';
+import type { ComboSummary, TrickEvent } from './TrickTracker';
 
 const { Engine, Events, Body, Bodies, Query } = Matter;
 
@@ -25,6 +25,8 @@ export interface SimHooks {
   /** Finish time in seconds and the points banked in this run. */
   onVictory?: (time: number, score: number) => void;
   onTrick?: (event: TrickEvent) => void;
+  /** A trick chain ran out of time with this many tricks and points. */
+  onComboEnd?: (combo: ComboSummary) => void;
 }
 
 export interface RenderTransforms {
@@ -54,9 +56,7 @@ export class Simulation {
   time = 0;
   deaths = 0;
   ticks = 0;
-  lastInput: InputSample = { tilt: 0, crouch: false, flip: false };
-  /** Current travel direction; starts at the level's spawn direction and flips on request. */
-  private travelDir: 1 | -1 = 1;
+  lastInput: InputSample = { tilt: 0, crouch: false };
 
   private readonly headSensor: Matter.Body;
   private readonly flagSensor: Matter.Body;
@@ -163,14 +163,13 @@ export class Simulation {
     this.victoryFired = false;
     this.immunityTicks = PHYSICS.spawnImmunityTicks;
     this.wasAirborne = true;
-    this.lastInput = { tilt: 0, crouch: false, flip: false };
-    this.travelDir = level.spawnDirection;
+    this.lastInput = { tilt: 0, crouch: false };
     this.currRender = this.skateboard.transforms();
     this.prevRender = this.currRender;
   }
 
   get facing(): 1 | -1 {
-    return this.travelDir;
+    return this.level.spawnDirection;
   }
 
   /** Speed of the assembly in px/s. */
@@ -220,7 +219,6 @@ export class Simulation {
   step(input: InputSample): void {
     if (this.status !== 'running') return;
     this.lastInput = input;
-    if (input.flip) this.travelDir = this.travelDir === 1 ? -1 : 1;
     const sb = this.skateboard;
 
     this.terrain.activateAround(sb.board.position.x);
@@ -287,6 +285,7 @@ export class Simulation {
       dt: DT,
     });
     for (const e of events) this.hooks.onTrick?.(e);
+    for (const c of this.tricks.takeEndedCombos()) this.hooks.onComboEnd?.(c);
   }
 
   /** Points banked in the current run. */

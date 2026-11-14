@@ -24,6 +24,10 @@ export interface GameOptions {
     score?: HTMLElement | null;
     /** Live line showing the manual being ridden, e.g. "Manual +35". */
     trick?: HTMLElement | null;
+    /** Combo readout (hidden while no chain runs), its text and its draining countdown bar. */
+    combo?: HTMLElement | null;
+    comboText?: HTMLElement | null;
+    comboFill?: HTMLElement | null;
     /** Objective chips: their data-state attribute follows the run. */
     objTime?: HTMLElement | null;
     objScore?: HTMLElement | null;
@@ -60,6 +64,9 @@ export class Game {
   private lastCharge = -1;
   private lastScoreText = '';
   private lastTrickText = '';
+  private lastComboText = '';
+  private lastComboShown = false;
+  private lastComboFill = -1;
   private lastTimeState = '';
   private lastScoreState = '';
 
@@ -85,7 +92,19 @@ export class Game {
       onTrick: (event) => {
         audio.trick();
         const head = this.sim.headWorld();
-        this.effects.label(`+${event.points} ${event.label}`, { x: head.x, y: head.y - 46 });
+        const times = event.multiplier > 1 ? ` x${event.multiplier}` : '';
+        this.effects.label(`+${event.points} ${event.label}${times}`, {
+          x: head.x,
+          y: head.y - 46,
+        });
+      },
+      onComboEnd: (combo) => {
+        if (combo.tricks < 2) return;
+        const head = this.sim.headWorld();
+        this.effects.label(`Combo of ${combo.tricks}: ${combo.points}`, {
+          x: head.x,
+          y: head.y - 80,
+        });
       },
       onVictory: (time, score) => {
         this.completed = true;
@@ -220,7 +239,8 @@ export class Game {
   }
 
   private updateHud(): void {
-    const { time, charge, score, trick, objTime, objScore } = this.options.hud ?? {};
+    const { time, charge, score, trick, combo, comboText, comboFill, objTime, objScore } =
+      this.options.hud ?? {};
     const objectives = this.options.level.objectives;
     if (time) {
       const text = formatTime(this.sim.time);
@@ -242,6 +262,28 @@ export class Game {
       if (text !== this.lastTrickText) {
         trick.textContent = text;
         this.lastTrickText = text;
+      }
+    }
+    if (combo) {
+      const tricks = this.sim.tricks;
+      const shown = tricks.comboCount > 0;
+      if (shown !== this.lastComboShown) {
+        combo.dataset.active = shown ? 'true' : 'false';
+        this.lastComboShown = shown;
+      }
+      if (comboText) {
+        const text = shown ? `Combo x${tricks.comboCount} · +${tricks.comboTotal}` : '';
+        if (text !== this.lastComboText) {
+          comboText.textContent = text;
+          this.lastComboText = text;
+        }
+      }
+      if (comboFill) {
+        const value = Math.round(tricks.comboTimeLeft01 * 100);
+        if (value !== this.lastComboFill) {
+          comboFill.style.transform = `scaleX(${value / 100})`;
+          this.lastComboFill = value;
+        }
       }
     }
     if (objectives && objTime) {

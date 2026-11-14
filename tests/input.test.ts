@@ -8,17 +8,17 @@ describe('InputState', () => {
   it('maps single keys to tilt', () => {
     const s = new InputState();
     s.keyDown('ArrowLeft');
-    expect(s.sample()).toEqual({ tilt: -1, crouch: false, flip: false });
+    expect(s.sample()).toEqual({ tilt: -1, crouch: false });
     s.keyUp('ArrowLeft');
     s.keyDown('KeyD');
-    expect(s.sample()).toEqual({ tilt: 1, crouch: false, flip: false });
+    expect(s.sample()).toEqual({ tilt: 1, crouch: false });
   });
 
   it('holding both directions crouches and cancels tilt', () => {
     const s = new InputState();
     s.keyDown('ArrowLeft');
     s.keyDown('ArrowRight');
-    expect(s.sample()).toEqual({ tilt: 0, crouch: true, flip: false });
+    expect(s.sample()).toEqual({ tilt: 0, crouch: true });
   });
 
   it('releasing one side ends the crouch and the remaining side tilts immediately', () => {
@@ -26,7 +26,7 @@ describe('InputState', () => {
     s.keyDown('ArrowLeft');
     s.keyDown('ArrowRight');
     s.keyUp('ArrowLeft');
-    expect(s.sample()).toEqual({ tilt: 1, crouch: false, flip: false });
+    expect(s.sample()).toEqual({ tilt: 1, crouch: false });
   });
 
   it('down takes precedence over the arrow pair without a duplicate jump', () => {
@@ -54,9 +54,9 @@ describe('InputState', () => {
     s.pointerDown(2, 'right');
     expect(s.sample().crouch).toBe(true);
     s.pointerUp(1);
-    expect(s.sample()).toEqual({ tilt: 1, crouch: false, flip: false });
+    expect(s.sample()).toEqual({ tilt: 1, crouch: false });
     s.pointerUp(2);
-    expect(s.sample()).toEqual({ tilt: 0, crouch: false, flip: false });
+    expect(s.sample()).toEqual({ tilt: 0, crouch: false });
   });
 
   it('two fingers then one release gives exactly one jump and keeps the other finger tilting', () => {
@@ -78,39 +78,25 @@ describe('InputState', () => {
     s.keyDown('ArrowDown');
     s.pointerDown(5, 'right');
     s.reset();
-    expect(s.sample()).toEqual({ tilt: 0, crouch: false, flip: false });
+    expect(s.sample()).toEqual({ tilt: 0, crouch: false });
   });
 });
 
-describe('InputState flip', () => {
-  it('Z requests exactly one flip and does not crouch', () => {
+describe('InputState has no turn-around control', () => {
+  it('Z does nothing', () => {
     const s = new InputState();
     s.keyDown('KeyZ');
     s.keyUp('KeyZ');
-    expect(s.sample()).toEqual({ tilt: 0, crouch: false, flip: true });
-    expect(s.sample().flip).toBe(false);
-  });
-
-  it('requestFlip (swipe) flips once', () => {
-    const s = new InputState();
-    s.requestFlip();
-    expect(s.sample().flip).toBe(true);
-    expect(s.sample().flip).toBe(false);
+    expect(s.sample()).toEqual({ tilt: 0, crouch: false });
   });
 });
 
 describe('InputState Space jump', () => {
-  it('Space does not flip', () => {
-    const s = new InputState();
-    s.keyDown('Space');
-    expect(s.sample().flip).toBe(false);
-  });
-
   it('holding Space charges and releasing launches exactly one jump', () => {
     const s = new InputState();
     const jc = new JumpController();
     s.keyDown('Space');
-    expect(s.sample()).toEqual({ tilt: 0, crouch: true, flip: false });
+    expect(s.sample()).toEqual({ tilt: 0, crouch: true });
     for (let i = 0; i < 15; i++) expect(jc.update({ ...s.sample(), grounded: true, dt })).toBeNull();
     s.keyUp('Space');
     expect(jc.update({ ...s.sample(), grounded: true, dt })).not.toBeNull();

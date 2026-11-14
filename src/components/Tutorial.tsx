@@ -69,14 +69,10 @@ const STEPS: Step[] = [
         </text>
         <rect className="tut-keycap" x="20" y="60" width="44" height="30" rx="6" />
         <text className="tut-label" x="42" y="80">
-          Z
+          R
         </text>
         <rect className="tut-keycap" x="74" y="60" width="44" height="30" rx="6" />
         <text className="tut-label" x="96" y="80">
-          R
-        </text>
-        <rect className="tut-keycap" x="128" y="60" width="44" height="30" rx="6" />
-        <text className="tut-label" x="150" y="80">
           Esc
         </text>
         <text className="tut-label tut-caption" x="120" y="112">
@@ -95,10 +91,6 @@ const STEPS: Step[] = [
             <kbd className="tut-key">←</kbd> <kbd className="tut-key">→</kbd>
           </span>
           <span>Tilt counterclockwise / clockwise. A and D also work.</span>
-        </li>
-        <li>
-          <kbd className="tut-key">Z</kbd>
-          <span>Turn around (flip which way you travel).</span>
         </li>
         <li>
           <kbd className="tut-key">R</kbd>
@@ -152,12 +144,6 @@ const STEPS: Step[] = [
           <span className="tut-bullet" aria-hidden="true">
             •
           </span>
-          <span>Swipe sideways across either side to turn around.</span>
-        </li>
-        <li>
-          <span className="tut-bullet" aria-hidden="true">
-            •
-          </span>
           <span>Top right: ↻ restarts the level and ❚❚ pauses it.</span>
         </li>
       </ul>
@@ -200,7 +186,7 @@ const STEPS: Step[] = [
         <path className="tut-hazard" d="M96 40 a14 14 0 1 1 28 0" />
         <path className="tut-hazard" d="M124 40 l-6 -5 M124 40 l-7 4" />
         <text className="tut-label" x="110" y="68">
-          +100
+          +50
         </text>
         <rect className="tut-keycap" x="176" y="12" width="14" height="14" rx="3" />
         <text className="tut-label" x="213" y="24">
@@ -219,7 +205,7 @@ const STEPS: Step[] = [
             •
           </span>
           <span>
-            <b>Flip:</b> spin all the way round in the air and land it for 100 points. Double spins
+            <b>Flip:</b> spin all the way round in the air and land it for 50 points. Double spins
             are worth more.
           </span>
         </li>
@@ -230,6 +216,16 @@ const STEPS: Step[] = [
           <span>
             <b>Manual:</b> ride on just one wheel for at least half a second. It earns points for
             every second you hold it.
+          </span>
+        </li>
+        <li>
+          <span className="tut-bullet" aria-hidden="true">
+            •
+          </span>
+          <span>
+            <b>Combo:</b> each trick you land starts a 3 second countdown. Land another trick before
+            it runs out to chain it: the 2nd trick in a chain scores double, the 3rd triple, and so
+            on up to x8. Riding a manual holds the countdown.
           </span>
         </li>
         <li>

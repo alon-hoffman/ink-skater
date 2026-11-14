@@ -22,8 +22,8 @@ Open the printed local URL. `npm run build` creates a production build in `dist/
 | Tilt counterclockwise / clockwise | Left / Right arrow or A / D      | Hold left / right half |
 | Crouch and charge a jump          | Hold Space (or ↓ / S, or both directions) | Hold both halves |
 | Jump                              | Release Space (or ↓ / S)         | Lift one finger        |
-| Turn around                       | Z                                | Swipe sideways         |
 | Restart / pause                   | R / Esc                          | On-screen buttons      |
+| Mute / unmute sound               | M                                | Sound button           |
 
 Menus are fully keyboard-driven: Tab / Shift+Tab move focus, arrow keys move between level cards, menu buttons and editor tools, Enter or Space activates, Esc goes back, closes dialogs, or pauses/resumes. Overlays trap focus while open and give it back when closed.
 

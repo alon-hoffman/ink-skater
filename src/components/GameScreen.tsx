@@ -30,6 +30,9 @@ export function GameScreen(props: GameScreenProps): React.JSX.Element {
   const chargeRef = useRef<HTMLDivElement>(null);
   const scoreRef = useRef<HTMLSpanElement>(null);
   const trickRef = useRef<HTMLSpanElement>(null);
+  const comboRef = useRef<HTMLDivElement>(null);
+  const comboTextRef = useRef<HTMLSpanElement>(null);
+  const comboFillRef = useRef<HTMLDivElement>(null);
   const objTimeRef = useRef<HTMLLIElement>(null);
   const objScoreRef = useRef<HTMLLIElement>(null);
   const leftRef = useRef<HTMLDivElement>(null);
@@ -57,6 +60,9 @@ export function GameScreen(props: GameScreenProps): React.JSX.Element {
         charge: chargeRef.current,
         score: scoreRef.current,
         trick: trickRef.current,
+        combo: comboRef.current,
+        comboText: comboTextRef.current,
+        comboFill: comboFillRef.current,
         objTime: objTimeRef.current,
         objScore: objScoreRef.current,
       },
@@ -125,11 +131,21 @@ export function GameScreen(props: GameScreenProps): React.JSX.Element {
   const pause = useCallback(() => gameRef.current?.pause(), []);
   const resume = useCallback(() => gameRef.current?.resume(), []);
 
-  const toggleMute = (): void => {
+  const toggleMute = useCallback((): void => {
     audio.unlock();
     audio.setMuted(!audio.isMuted);
     setMuted(audio.isMuted);
-  };
+  }, []);
+
+  // M toggles sound from the keyboard (shown in the Sound button's tooltip).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.code !== 'KeyM' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      toggleMute();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [toggleMute]);
 
   return (
     <div className="game-screen" data-paper={worldOfLevel(level.id)?.paper ?? 'lined'}>
@@ -176,13 +192,19 @@ export function GameScreen(props: GameScreenProps): React.JSX.Element {
           <div className="charge-track" title="Jump charge">
             <div ref={chargeRef} className="charge-fill" />
           </div>
+          <div ref={comboRef} className="combo" data-active="false" aria-live="off">
+            <span ref={comboTextRef} className="combo-text" />
+            <div className="combo-track" title="Combo time left">
+              <div ref={comboFillRef} className="combo-fill" />
+            </div>
+          </div>
         </div>
         <div className="hud-right">
           <button
             className="icon-btn"
             onClick={toggleMute}
             aria-label={muted ? 'Unmute' : 'Mute'}
-            title="Sound"
+            title="Sound (M)"
           >
             {muted ? '🔇' : '🔊'}
           </button>
@@ -195,8 +217,8 @@ export function GameScreen(props: GameScreenProps): React.JSX.Element {
         </div>
       </header>
       <p className="hud-hint">
-        Hold Space to charge a jump · Z turns around · spin in the air for flips · ride on one wheel
-        for manuals
+        Hold Space to charge a jump · spin in the air for flips · ride on one wheel for manuals ·
+        chain tricks before the combo timer runs out
       </p>
 
       {paused && !completion && !portrait && (
