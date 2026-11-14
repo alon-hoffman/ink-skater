@@ -13,8 +13,33 @@ import type { Route } from './navigation';
 import { repositories } from './services';
 import { useEffect } from 'react';
 
+const APP_NAME = 'Ink Skater';
+
+/** Browser tab / window title for the current screen, so tabs and history entries are distinguishable. */
+function titleFor(route: Route): string {
+  switch (route.name) {
+    case 'splash':
+    case 'menu':
+      return APP_NAME;
+    case 'levels':
+      return `Levels · ${APP_NAME}`;
+    case 'myLevels':
+      return `My levels · ${APP_NAME}`;
+    case 'tutorial':
+      return `How to play · ${APP_NAME}`;
+    case 'editor':
+      return `Level editor · ${APP_NAME}`;
+    case 'play':
+      return `Playing · ${APP_NAME}`;
+  }
+}
+
 export function App(): React.JSX.Element {
   const [route, setRoute] = useState<Route>({ name: 'splash' });
+
+  useEffect(() => {
+    document.title = titleFor(route);
+  }, [route]);
 
   switch (route.name) {
     case 'splash':

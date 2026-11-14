@@ -25,6 +25,13 @@ type Dialog =
   | { kind: 'download' }
   | null;
 
+/** Clicking the dimmed backdrop (not the panel) cancels a dialog. Uses mousedown so a text drag that ends outside the panel doesn't close it. */
+function backdropCancel(onCancel: () => void) {
+  return (e: React.MouseEvent<HTMLDivElement>): void => {
+    if (e.target === e.currentTarget) onCancel();
+  };
+}
+
 export function MyLevels({ go }: { go: (route: Route) => void }): React.JSX.Element {
   const [entries, setEntries] = useState<Entry[] | null>(null);
   const [dialog, setDialog] = useState<Dialog>(null);
@@ -292,7 +299,14 @@ function DeleteDialog(props: {
 }): React.JSX.Element {
   const ref = useDialogFocus<HTMLDivElement>(props.onCancel);
   return (
-    <div className="overlay" role="dialog" aria-modal="true" aria-label="Confirm delete" ref={ref}>
+    <div
+      className="overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Confirm delete"
+      ref={ref}
+      onMouseDown={backdropCancel(props.onCancel)}
+    >
       <div className="panel">
         <h2>Delete level?</h2>
         <p>“{props.level.name}” will be removed from this device. This can’t be undone.</p>
@@ -317,7 +331,14 @@ function RenameDialog(props: {
   const [name, setName] = useState(props.level.name);
   const ref = useDialogFocus<HTMLDivElement>(props.onCancel);
   return (
-    <div className="overlay" role="dialog" aria-modal="true" aria-label="Rename level" ref={ref}>
+    <div
+      className="overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Rename level"
+      ref={ref}
+      onMouseDown={backdropCancel(props.onCancel)}
+    >
       <form
         className="panel"
         onSubmit={(e) => {
@@ -372,7 +393,14 @@ function CloudDialog(props: { onClose: () => void; onDownload: () => void }): Re
   };
 
   return (
-    <div className="overlay" role="dialog" aria-modal="true" aria-label="Cloud settings" ref={ref}>
+    <div
+      className="overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Cloud settings"
+      ref={ref}
+      onMouseDown={backdropCancel(props.onClose)}
+    >
       <form
         className="panel"
         onSubmit={(e) => {
@@ -470,6 +498,7 @@ function DownloadDialog(props: {
       aria-modal="true"
       aria-label="Download from cloud"
       ref={ref}
+      onMouseDown={backdropCancel(props.onClose)}
     >
       <div className="panel">
         <h2>Download from cloud</h2>
