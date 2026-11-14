@@ -103,7 +103,7 @@ export function runBot(
     }
     if (sim.grounded && !opts.noGroundStabilize) tilt = groundTilt(sim);
     if (sim.grounded && opts.wallLean && b.angle < -0.3 && b.angle > -3.4) tilt = -1;
-    const input: InputSample = { tilt, crouch, flip: false };
+    const input: InputSample = { tilt, crouch };
     sim.step(input);
     total++;
     if (log && total % 6 === 0) {
@@ -126,15 +126,13 @@ export function runBot(
 export interface ScriptStep {
   /** Advance to the next step once this returns true (checked before each tick). */
   until: (sim: Simulation) => boolean;
-  /** Turn around on the first tick of this step. */
-  flip?: boolean;
   /** Hold crouch (charge a jump) while this step is active. */
   crouch?: boolean;
   /** Keep the air stabiliser off (no tilt at all) while this step is active. */
   noStabilize?: boolean;
 }
 
-/** Scripted autopilot for levels that need turns: a list of steps plus the same air stabiliser as `runBot`. */
+/** Scripted autopilot: a list of steps plus the same air stabiliser as `runBot`. */
 export function runScript(level: Level, steps: ScriptStep[], maxSeconds = 60): BotResult {
   const deathPoints: string[] = [];
   const sim = new Simulation(level, {
@@ -144,19 +142,16 @@ export function runScript(level: Level, steps: ScriptStep[], maxSeconds = 60): B
     },
   });
   let index = 0;
-  let fresh = true;
   let lastDeaths = 0;
   let total = 0;
   while (sim.status === 'running' && total < maxSeconds * 60) {
     if (sim.deaths !== lastDeaths) {
       lastDeaths = sim.deaths;
       index = 0;
-      fresh = true;
     }
     let step = steps[index];
     while (step && step.until(sim)) {
       index++;
-      fresh = true;
       step = steps[index];
     }
     const b = sim.skateboard.board;
@@ -166,8 +161,7 @@ export function runScript(level: Level, steps: ScriptStep[], maxSeconds = 60): B
       else if (b.angle < -0.15) tilt = 1;
     }
     if (sim.grounded && !step?.noStabilize) tilt = groundTilt(sim);
-    sim.step({ tilt, crouch: !!step?.crouch, flip: fresh && !!step?.flip });
-    fresh = false;
+    sim.step({ tilt, crouch: !!step?.crouch });
     total++;
   }
   const result = {

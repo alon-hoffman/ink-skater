@@ -42,7 +42,7 @@ function play(
       if (err > 0.1) tilt = 1;
       else if (err < -0.1) tilt = -1;
     }
-    const input: InputSample = { tilt, crouch: false, flip: false };
+    const input: InputSample = { tilt, crouch: false };
     sim.step(input);
     ticks++;
   }

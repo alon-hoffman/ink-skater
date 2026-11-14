@@ -24,18 +24,12 @@ describe('Stairway', () => {
     expect(runScript(level('builtin-9'), [...steps, { until: never }], 30).won).toBe(true);
   });
 
-  it('a missed step stops you without killing you; back up and try again', () => {
+  it('a missed step stops you without killing you', () => {
     let climbed = false;
-    const steps: ScriptStep[] = [
-      { until: (s) => s.ticks > 300 },
-      { flip: true, until: (s) => x(s) < 450 },
-      { flip: true, until: atLeast(500) },
-      { crouch: true, until: atLeast(570) },
-      { until: (s) => (climbed = y(s) < -100 && s.grounded) },
-    ];
+    const steps: ScriptStep[] = [{ until: (s) => (climbed = y(s) < -100 && s.grounded) }];
     const result = runScript(level('builtin-9'), steps, 12);
     expect(result.deaths).toBe(0);
-    expect(climbed).toBe(true);
+    expect(climbed).toBe(false);
   });
 });
 

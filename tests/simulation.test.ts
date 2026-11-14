@@ -8,7 +8,7 @@ import type { Level } from '../src/levels/levelTypes';
 import { runBot } from './bot';
 import type { PlannedJump } from './bot';
 
-const idle: InputSample = { tilt: 0, crouch: false, flip: false };
+const idle: InputSample = { tilt: 0, crouch: false };
 
 function flat(): Level {
   return builtInLevel({
@@ -50,7 +50,7 @@ describe('skateboard physics', () => {
     let jumps = 0;
     const sim = new Simulation(flat(), { onJump: () => jumps++ });
     run(sim, 90);
-    run(sim, 30, { tilt: 0, crouch: true, flip: false });
+    run(sim, 30, { tilt: 0, crouch: true });
     run(sim, 60);
     expect(jumps).toBe(1);
     sim.dispose();
@@ -60,10 +60,10 @@ describe('skateboard physics', () => {
     let jumps = 0;
     const sim = new Simulation(flat(), { onJump: () => jumps++ });
     run(sim, 90);
-    run(sim, 30, { tilt: 0, crouch: true, flip: false });
+    run(sim, 30, { tilt: 0, crouch: true });
     run(sim, 4);
     expect(sim.grounded).toBe(false);
-    run(sim, 1, { tilt: 0, crouch: true, flip: false });
+    run(sim, 1, { tilt: 0, crouch: true });
     run(sim, 1);
     expect(jumps).toBe(1);
     sim.dispose();
@@ -73,12 +73,12 @@ describe('skateboard physics', () => {
     const sim = new Simulation({ ...flat(), spawn: pt(60, -400) });
     run(sim, 10);
     expect(sim.grounded).toBe(false);
-    run(sim, 15, { tilt: 1, crouch: false, flip: false });
+    run(sim, 15, { tilt: 1, crouch: false });
     const spinning = sim.skateboard.angularVelocity();
     expect(spinning).toBeGreaterThan(0.01);
     run(sim, 10);
     expect(sim.skateboard.angularVelocity()).toBeCloseTo(spinning, 2);
-    run(sim, 40, { tilt: -1, crouch: false, flip: false });
+    run(sim, 40, { tilt: -1, crouch: false });
     expect(sim.skateboard.angularVelocity()).toBeLessThan(spinning);
     sim.dispose();
   });
@@ -88,7 +88,7 @@ describe('skateboard physics', () => {
     run(sim, 120);
     let frontUp = false;
     for (let i = 0; i < 12; i++) {
-      sim.step({ tilt: -1, crouch: false, flip: false });
+      sim.step({ tilt: -1, crouch: false });
       if (!sim.contacts.wheel('front').grounded && sim.contacts.wheel('rear').grounded)
         frontUp = true;
     }

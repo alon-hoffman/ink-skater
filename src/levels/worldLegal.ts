@@ -1,17 +1,16 @@
 import type { Simulation } from '../game/Simulation';
-import { arc, builtInLevel, join, line, pt, spawnHeight, stroke } from './levelFactory';
+import { builtInLevel, join, line, pt, spawnHeight, stroke } from './levelFactory';
 import type { Level, Stroke, Vec2 } from './levelTypes';
 
 /**
- * World 3 "Legal Pad": tight spaces and turnarounds. Levels are composed from small section helpers
- * (roofed hop corridors, duck-under slabs, stairs, dead-end hairpins, drops between tiers); each
+ * World 3 "Legal Pad": tight spaces. Levels are composed from small section helpers
+ * (roofed hop corridors, duck-under slabs, stairs, drops between tiers); each
  * helper also records the bot script that proves the section can be ridden.
  */
 
 /** One autopilot step (mirrors the test bot's ScriptStep without importing test code). */
 export interface LegalStep {
   until: (sim: Simulation) => boolean;
-  flip?: boolean;
   crouch?: boolean;
 }
 
@@ -22,21 +21,8 @@ export interface LegalPlan {
 
 const px = (sim: Simulation) => sim.skateboard.board.position.x;
 const py = (sim: Simulation) => sim.skateboard.board.position.y;
-const reach =
-  (t: number, dir: 1 | -1 = 1) =>
-  (sim: Simulation) =>
-    dir > 0 ? px(sim) >= t : px(sim) <= t;
+const reach = (t: number) => (sim: Simulation) => px(sim) >= t;
 const never = () => false;
-
-/** Dead-end wall (kept under the tier spacing so stacked tiers never touch) rising from the floor at (x, floorY); `side` 1 curves up on the +x side, -1 on the -x side. */
-function deadEnd(x: number, floorY: number, side: 1 | -1, height = 140) {
-  const R = 100;
-  const cy = floorY - R;
-  return join(
-    side === 1 ? arc(x, cy, R, Math.PI / 2, 0) : arc(x, cy, R, Math.PI / 2, Math.PI),
-    line(x + side * R, cy, x + side * R, cy - height),
-  );
-}
 
 /** A staircase climbing in +x: `count` risers of `rise` px, each tread `tread` px long. */
 function stairsPts(x: number, y: number, count: number, rise: number, tread: number) {
@@ -60,7 +46,7 @@ class Builder {
   steps: LegalStep[] = [];
   x = -420;
   y = 0;
-  /** Left end of the floor under construction (where a return leg ends). */
+  /** Left end of the floor under construction. */
   floorStart = -420;
   private pieces: Vec2[][] = [];
   private n = 0;
@@ -169,42 +155,6 @@ class Builder {
     return this;
   }
 
-  /**
-   * Dead end then a hairpin: turn at the wall, ride back to the left edge, drop, ride left to a
-   * second wall, turn again and continue right on the lower tier.
-   */
-  hairpin(drop = 300, back = 700) {
-    const wall = this.x;
-    const xa = this.floorStart;
-    const yA = this.y;
-    this.pieces.push(deadEnd(wall, yA, 1));
-    this.flush();
-    const yB = yA + drop;
-    this.steps.push(
-      { until: reach(wall - 110) },
-      {
-        flip: true,
-        until: (s) => s.grounded && py(s) > yB - 70 && px(s) < xa,
-      },
-    );
-    const xb = xa - back;
-    this.pieces.push(deadEnd(xb, yB, -1).reverse());
-    this.y = yB;
-    this.x = xb;
-    this.floorStart = xb;
-    this.steps.push({ until: reach(xb + 110, -1) }, { flip: true, until: reach(xb + 320) });
-    return this;
-  }
-
-  /** Last dead end: turn and ride back along this floor; returns the flag position. */
-  finalTurn(flagBack = 800) {
-    const wall = this.x;
-    this.pieces.push(deadEnd(wall, this.y, 1));
-    this.flush();
-    this.steps.push({ until: reach(wall - 110) }, { flip: true, until: never });
-    return pt(wall - flagBack, this.y);
-  }
-
   /** Last open stretch and flag, no turn. */
   finish(len = 600) {
     this.flat(len);
@@ -238,7 +188,7 @@ function make(
   };
 }
 
-/** Margin Walk: a gentle intro. Open flats, roofed hops, a duck-under, then two hairpins. */
+/** Margin Walk: a gentle intro. Open flats, roofed hops, a duck-under, then two drops. */
 function marginWalk(): LegalPlan {
   return make('builtin-32', 'Margin Walk', 'Medium', 'lg32-', (b) => {
     b.flat(900);
@@ -250,7 +200,7 @@ function marginWalk(): LegalPlan {
     b.flat(450);
     b.dropForward();
     b.flat(550);
-    b.hairpin(300, 500);
+    b.dropForward();
     b.flat(450);
     b.corridor([500, 550], 100, 400);
     b.flat(550);
@@ -258,7 +208,7 @@ function marginWalk(): LegalPlan {
     b.flat(550);
     b.crawl(450);
     b.flat(700);
-    return b.finalTurn(600);
+    return b.finish(600);
   });
 }
 
@@ -280,39 +230,45 @@ function stapleAlley(): LegalPlan {
     b.flat(300);
     b.dropForward();
     b.flat(450);
-    b.hairpin(300, 500);
+    b.dropForward();
     b.flat(450);
     b.corridor([500, 450, 500], 100, 400);
     b.flat(700);
-    return b.finalTurn(600);
+    return b.finish(600);
   });
 }
 
-/** Paper Clip: three stacked hairpins separated by long open runs. */
+/** Paper Clip: three stacked drops separated by long open runs. */
 function paperClip(): LegalPlan {
   return make('builtin-34', 'Paper Clip', 'Hard', 'lg34-', (b) => {
     b.flat(900);
     b.dropForward();
     b.flat(650);
-    b.hairpin(300, 500);
+    b.dropForward();
     b.flat(650);
     b.dropForward();
     b.flat(550);
-    b.hairpin(300, 500);
+    b.dropForward();
     b.flat(650);
     b.dropForward();
     b.flat(550);
-    b.hairpin(300, 500);
+    b.dropForward();
+    b.flat(650);
+    b.tunnel(750);
+    b.flat(300);
+    b.slabLeap(400);
+    b.flat(450);
+    b.dropForward();
     b.flat(650);
     b.corridor([500, 500], 100, 400);
     b.flat(450);
     b.dropForward();
     b.flat(700);
-    return b.finalTurn(600);
+    return b.finish(600);
   });
 }
 
-/** Fine Print: duck-under slabs of growing length, linked by hops and hairpins. */
+/** Fine Print: duck-under slabs of growing length, linked by hops and drops. */
 function finePrint(): LegalPlan {
   return make('builtin-35', 'Fine Print', 'Hard', 'lg35-', (b) => {
     b.flat(900);
@@ -323,7 +279,7 @@ function finePrint(): LegalPlan {
     b.flat(450);
     b.dropForward();
     b.flat(550);
-    b.hairpin(300, 500);
+    b.dropForward();
     b.flat(650);
     b.corridor([420, 500, 420], 105, 300);
     b.slabLeap(550);
@@ -332,7 +288,7 @@ function finePrint(): LegalPlan {
     b.flat(400);
     b.dropForward();
     b.flat(550);
-    b.hairpin(300, 500);
+    b.dropForward();
     b.flat(650);
     b.slabLeap(500, 200);
     b.flat(650);
@@ -340,7 +296,7 @@ function finePrint(): LegalPlan {
     b.flat(550);
     b.dropForward();
     b.flat(700);
-    return b.finalTurn(600);
+    return b.finish(600);
   });
 }
 
@@ -356,13 +312,13 @@ function binderRings(): LegalPlan {
     b.flat(550);
     b.dropForward();
     b.flat(550);
-    b.hairpin(300, 500);
+    b.dropForward();
     b.flat(400);
     b.slabLeap(400);
     b.flat(450);
     b.dropForward();
     b.flat(550);
-    b.hairpin(300, 500);
+    b.dropForward();
     b.flat(550);
     b.tunnel(750);
     b.flat(300);
@@ -370,17 +326,17 @@ function binderRings(): LegalPlan {
     b.flat(450);
     b.dropForward();
     b.flat(550);
-    b.hairpin(300, 500);
+    b.dropForward();
     b.flat(450);
     b.crawl(500);
     b.flat(550);
     b.dropForward();
     b.flat(700);
-    return b.finalTurn(600);
+    return b.finish(600);
   });
 }
 
-/** Long Tunnel (finale): the Gauntlet twice over, five tiers deep, with four turn-arounds. */
+/** Long Tunnel (finale): the Gauntlet twice over, five tiers deep. */
 function longTunnel(): LegalPlan {
   return make('builtin-19', 'Long Tunnel', 'Expert', 'l19-', (b) => {
     b.flat(900);
@@ -392,14 +348,14 @@ function longTunnel(): LegalPlan {
     b.flat(550);
     b.dropForward();
     b.flat(550);
-    b.hairpin(300, 500);
+    b.dropForward();
     b.flat(550);
     b.corridor([600, 500, 500, 600, 500], [100, 110, 100, 105, 100], 300);
     b.slabLeap(400);
     b.flat(450);
     b.dropForward();
     b.flat(450);
-    b.hairpin(300, 500);
+    b.dropForward();
     b.flat(550);
     b.tunnel(750);
     b.flat(300);
@@ -408,11 +364,11 @@ function longTunnel(): LegalPlan {
     b.flat(450);
     b.dropForward();
     b.flat(550);
-    b.hairpin(300, 500);
+    b.dropForward();
     b.flat(550);
     b.crawl(500);
     b.flat(700);
-    return b.finalTurn(600);
+    return b.finish(600);
   });
 }
 

@@ -56,14 +56,11 @@ export const WORLDS: readonly World[] = [
   {
     id: 'legal',
     name: 'Legal Pad',
-    theme: 'Tight Spaces & Turnarounds',
-    blurb: 'Low ceilings, dead ends and turning back.',
+    theme: 'Tight Spaces',
+    blurb: 'Low ceilings, crawl spaces and drops between tiers.',
     paper: 'legal',
     levelIds: [
       'builtin-11',
-      'builtin-7',
-      'builtin-8',
-      'builtin-13',
       'builtin-32',
       'builtin-33',
       'builtin-34',

@@ -37,7 +37,7 @@ export function runManualBot(
       const a = sim.skateboard.board.angle;
       tilt = Math.abs(a) < 1.6 ? (a > 0.15 ? -1 : a < -0.15 ? 1 : 0) : 0;
     }
-    sim.step({ tilt, crouch: false, flip: false });
+    sim.step({ tilt, crouch: false });
     ticks++;
   }
   const result = {

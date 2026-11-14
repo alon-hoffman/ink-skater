@@ -41,7 +41,7 @@ describe('score targets can be reached while still beating the time limit', () =
         if (x > lipAt && airTicks < 75) tilt = 1;
         else tilt = Math.abs(a) < 1.6 ? (a > 0.15 ? -1 : a < -0.15 ? 1 : 0) : 0;
       }
-      sim.step({ tilt, crouch, flip: false });
+      sim.step({ tilt, crouch });
     }
     const score = sim.score;
     const deaths = sim.deaths;

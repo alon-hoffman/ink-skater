@@ -1,4 +1,4 @@
-import { arc, builtInLevel, curve, join, line, pt, spawnHeight, stroke } from './levelFactory';
+import { builtInLevel, curve, join, line, pt, spawnHeight, stroke } from './levelFactory';
 import type { Level } from './levelTypes';
 import { NEW_LEVELS } from './newLevels';
 import { OBJECTIVE_TARGETS } from './objectiveTargets';
@@ -114,71 +114,6 @@ function inkMaster(): Level {
     ],
     spawn: pt(60, spawnHeight(-300)),
     flag: pt(xw - 420, floorY),
-  });
-}
-
-/** Dead-end wall rising from the floor at (x, floorY); `side` 1 curves up on the +x side, -1 on the -x side. */
-function deadEnd(args: { x: number; floorY: number; side: 1 | -1; height: number }) {
-  const { x, floorY, side, height } = args;
-  const R = 100;
-  const cx = x;
-  const cy = floorY - R;
-  return join(
-    side === 1 ? arc(cx, cy, R, Math.PI / 2, 0) : arc(cx, cy, R, Math.PI / 2, Math.PI),
-    line(x + side * R, cy, x + side * R, cy - height),
-  );
-}
-
-/** Level 7: drop down two ledges; each one dead-ends, so you have to turn around to reach the next drop. */
-function switchback(): Level {
-  const top = line(-420, 0, 1500, 0);
-  const middle = join(
-    line(300, 300, 1900, 300),
-    deadEnd({ x: 1900, floorY: 300, side: 1, height: 260 }),
-  );
-  const bottom = join(
-    deadEnd({ x: -500, floorY: 600, side: -1, height: 260 }).reverse(),
-    line(-500, 600, 1100, 600),
-  );
-  return builtInLevel({
-    id: 'builtin-7',
-    name: 'Switchback',
-    difficulty: 'Hard',
-    strokes: [stroke('l7-top', top), stroke('l7-middle', middle), stroke('l7-bottom', bottom)],
-    spawn: pt(60, spawnHeight(0)),
-    flag: pt(900, 600),
-  });
-}
-
-/** Level 8: a four-tier zigzag with a gap to clear on the way back, and a flag that needs one last turn. */
-function zigzag(): Level {
-  const a = line(-420, 0, 1300, 0);
-  const b = join(
-    line(100, 260, 1700, 260),
-    deadEnd({ x: 1700, floorY: 260, side: 1, height: 240 }),
-  );
-  const c1 = join(
-    deadEnd({ x: -700, floorY: 520, side: -1, height: 240 }).reverse(),
-    line(-700, 520, 300, 520),
-  );
-  const c2 = line(500, 520, 900, 520);
-  const d = join(
-    line(500, 780, 2300, 780),
-    deadEnd({ x: 2300, floorY: 780, side: 1, height: 240 }),
-  );
-  return builtInLevel({
-    id: 'builtin-8',
-    name: 'Zigzag',
-    difficulty: 'Expert',
-    strokes: [
-      stroke('l8-a', a),
-      stroke('l8-b', b),
-      stroke('l8-c1', c1),
-      stroke('l8-c2', c2),
-      stroke('l8-d', d),
-    ],
-    spawn: pt(60, spawnHeight(0)),
-    flag: pt(700, 780),
   });
 }
 
@@ -305,39 +240,6 @@ function downhillRush(): Level {
   });
 }
 
-/** Level 13: steps, a roofed hop, a duck-and-leap, then a drop onto a dead end and a turn to the flag. */
-function gauntlet(): Level {
-  const top = -180;
-  const climb = join(
-    line(-420, 0, 600, 0),
-    stairs({ x: 600, y: 0, count: 2, rise: 90, tread: 450 }),
-    line(1050, top, 1700, top),
-  );
-  const mid = line(1800, top, 2950, top);
-  const roof = line(1300, top - 170, 2300, top - 170);
-  const slab = line(2550, top - 88, 2900, top - 88);
-  const ledge = line(3140, top, 4200, top);
-  const floor = join(
-    line(3400, 120, 4600, 120),
-    deadEnd({ x: 4600, floorY: 120, side: 1, height: 240 }),
-  );
-  return builtInLevel({
-    id: 'builtin-13',
-    name: 'Gauntlet',
-    difficulty: 'Expert',
-    strokes: [
-      stroke('l13-climb', climb),
-      stroke('l13-mid', mid),
-      stroke('l13-roof', roof),
-      stroke('l13-slab', slab),
-      stroke('l13-ledge', ledge),
-      stroke('l13-floor', floor),
-    ],
-    spawn: pt(60, spawnHeight(0)),
-    flag: pt(3650, 120),
-  });
-}
-
 /** Level 14: a kicker lip throws the nose up; tilt down in flight to meet the steep landing slope. */
 function noseDive(): Level {
   const inrun = join(
@@ -399,11 +301,8 @@ const ALL_LEVELS: readonly Level[] = [
   skiJump(),
   lowCeiling(),
   inkMaster(),
-  switchback(),
   downhillRush(),
   noseDive(),
-  zigzag(),
-  gauntlet(),
   doubleDive(),
   ...NEW_LEVELS,
 ];

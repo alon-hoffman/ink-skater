@@ -68,11 +68,11 @@ describe('progress storage', () => {
 });
 
 describe('worlds', () => {
-  it('there are four worlds holding 37 built-in levels: 10, 9, 10 and 8', () => {
+  it('there are four worlds holding 34 built-in levels: 10, 9, 7 and 8', () => {
     expect(WORLDS.map((w) => w.paper)).toEqual(['lined', 'graph', 'legal', 'blueprint']);
-    expect(WORLDS.map((w) => w.levelIds.length)).toEqual([10, 9, 10, 8]);
-    expect(BUILT_IN_LEVELS).toHaveLength(37);
-    expect(new Set(BUILT_IN_LEVELS.map((l) => l.id)).size).toBe(37);
+    expect(WORLDS.map((w) => w.levelIds.length)).toEqual([10, 9, 7, 8]);
+    expect(BUILT_IN_LEVELS).toHaveLength(34);
+    expect(new Set(BUILT_IN_LEVELS.map((l) => l.id)).size).toBe(34);
   });
 
   it('every level belongs to exactly one world and has objectives', () => {
@@ -113,17 +113,17 @@ describe('tricks in the real physics', () => {
     const level = BUILT_IN_LEVELS.find((l) => l.id === 'builtin-1')!;
     const events: TrickEvent[] = [];
     const sim = new Simulation(level, { onTrick: (e) => events.push(e) });
-    for (let i = 0; i < 120; i++) sim.step({ tilt: 0, crouch: false, flip: false });
+    for (let i = 0; i < 120; i++) sim.step({ tilt: 0, crouch: false });
     for (let i = 0; i < seconds * 60; i++) {
       const a = sim.skateboard.board.angle;
       const pulse = i < 14;
       const tilt = pulse ? -1 : a > 0.45 ? -1 : a < 0.25 ? 1 : 0;
-      sim.step({ tilt, crouch: false, flip: false });
+      sim.step({ tilt, crouch: false });
     }
     // level out so the manual ends and banks
     for (let i = 0; i < 90; i++) {
       const a = sim.skateboard.board.angle;
-      sim.step({ tilt: a > 0.1 ? -1 : a < -0.1 ? 1 : 0, crouch: false, flip: false });
+      sim.step({ tilt: a > 0.1 ? -1 : a < -0.1 ? 1 : 0, crouch: false });
     }
     const score = sim.score;
     sim.dispose();
@@ -141,10 +141,10 @@ describe('tricks in the real physics', () => {
     const level = BUILT_IN_LEVELS.find((l) => l.id === 'builtin-9')!;
     const events: TrickEvent[] = [];
     const sim = new Simulation(level, { onTrick: (e) => events.push(e) });
-    for (let i = 0; i < 90; i++) sim.step({ tilt: 0, crouch: false, flip: false });
-    for (let i = 0; i < 40; i++) sim.step({ tilt: 0, crouch: true, flip: false });
+    for (let i = 0; i < 90; i++) sim.step({ tilt: 0, crouch: false });
+    for (let i = 0; i < 40; i++) sim.step({ tilt: 0, crouch: true });
     for (let i = 0; i < 200; i++) {
-      sim.step({ tilt: sim.grounded ? 0 : 1, crouch: false, flip: false });
+      sim.step({ tilt: sim.grounded ? 0 : 1, crouch: false });
     }
     sim.dispose();
     expect(events.some((e) => e.kind === 'flip')).toBe(true);
@@ -153,11 +153,11 @@ describe('tricks in the real physics', () => {
   it('E3: a crash restarts the run with zero points', () => {
     const level = BUILT_IN_LEVELS.find((l) => l.id === 'builtin-1')!;
     const sim = new Simulation(level, {});
-    for (let i = 0; i < 120; i++) sim.step({ tilt: 0, crouch: false, flip: false });
+    for (let i = 0; i < 120; i++) sim.step({ tilt: 0, crouch: false });
     sim.tricks.score = 250;
     // steer into the ground until the head touches
     for (let i = 0; i < 600 && sim.deaths === 0; i++)
-      sim.step({ tilt: 1, crouch: false, flip: false });
+      sim.step({ tilt: 1, crouch: false });
     expect(sim.deaths).toBeGreaterThan(0);
     expect(sim.score).toBe(0);
     sim.dispose();
@@ -168,7 +168,7 @@ describe('tricks in the real physics', () => {
     const events: TrickEvent[] = [];
     const sim = new Simulation(level, { onTrick: (e) => events.push(e) });
     for (let i = 0; i < 60 * 25 && sim.status === 'running'; i++) {
-      sim.step({ tilt: 0, crouch: false, flip: false });
+      sim.step({ tilt: 0, crouch: false });
     }
     expect(sim.status).toBe('won');
     expect(sim.score).toBe(0);
