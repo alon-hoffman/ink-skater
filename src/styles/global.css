@@ -1592,3 +1592,10 @@ button {
 .game-screen[data-paper='blueprint'] .hud-hint {
   color: rgba(238, 244, 255, 0.6);
 }
+
+.tut-scene {
+  display: block;
+  width: 100%;
+  max-width: 24rem;
+  aspect-ratio: 320 / 150;
+}

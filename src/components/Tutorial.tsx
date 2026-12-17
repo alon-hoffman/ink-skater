@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { arrowNavigate, useEscape } from '../app/hooks';
 import { MENU } from '../app/navigation';
 import type { Route } from '../app/navigation';
+import { TutorialScene } from './TutorialScene';
 
 export const TUTORIAL_SEEN_KEY = 'inkskater.tutorialSeen.v1';
 
@@ -31,19 +32,7 @@ interface Step {
 const STEPS: Step[] = [
   {
     title: 'The goal',
-    art: (
-      <svg viewBox="0 0 240 120" className="tut-art-svg" aria-hidden="true">
-        <path className="tut-ink" d="M8 92 C 50 92, 70 80, 110 84 S 170 100, 232 84" />
-        <path className="tut-trail" d="M70 60 Q 130 -6 186 32" />
-        <path className="tut-ink" d="M196 86 L196 30" />
-        <path className="tut-flag" d="M196 30 L224 39 L196 48 Z" />
-        <circle className="tut-ink" cx="66" cy="46" r="7" />
-        <path className="tut-ink" d="M66 53 L68 68 M66 58 L58 66 M66 58 L76 62" />
-        <path className="tut-ink" d="M48 78 L84 78" />
-        <circle className="tut-ink" cx="54" cy="81" r="3" />
-        <circle className="tut-ink" cx="78" cy="81" r="3" />
-      </svg>
-    ),
+    art: <TutorialScene scene="goal" />,
     body: (
       <>
         <p>Ride your skater across the hand-drawn terrain and reach the flag.</p>
@@ -53,33 +42,7 @@ const STEPS: Step[] = [
   },
   {
     title: 'Keyboard controls',
-    art: (
-      <svg viewBox="0 0 240 120" className="tut-art-svg" aria-hidden="true">
-        <rect className="tut-keycap" x="20" y="16" width="120" height="30" rx="6" />
-        <text className="tut-label" x="80" y="36">
-          Space
-        </text>
-        <rect className="tut-keycap" x="150" y="16" width="34" height="30" rx="6" />
-        <text className="tut-label" x="167" y="36">
-          ←
-        </text>
-        <rect className="tut-keycap" x="190" y="16" width="34" height="30" rx="6" />
-        <text className="tut-label" x="207" y="36">
-          →
-        </text>
-        <rect className="tut-keycap" x="20" y="60" width="44" height="30" rx="6" />
-        <text className="tut-label" x="42" y="80">
-          R
-        </text>
-        <rect className="tut-keycap" x="74" y="60" width="44" height="30" rx="6" />
-        <text className="tut-label" x="96" y="80">
-          Esc
-        </text>
-        <text className="tut-label tut-caption" x="120" y="112">
-          hold Space, release to jump
-        </text>
-      </svg>
-    ),
+    art: <TutorialScene scene="jump" />,
     body: (
       <ul className="tut-keys">
         <li>
@@ -151,21 +114,7 @@ const STEPS: Step[] = [
   },
   {
     title: "Don't hit your head",
-    art: (
-      <svg viewBox="0 0 240 120" className="tut-art-svg" aria-hidden="true">
-        <path className="tut-ink" d="M8 96 L96 96 Q 126 46 156 96 L232 96" />
-        <circle className="tut-hazard" cx="126" cy="30" r="9" />
-        <path className="tut-hazard" d="M126 39 L126 46" />
-        <path className="tut-hazard" d="M104 22 L96 16 M148 22 L156 16" />
-        <path className="tut-ink" d="M118 96 L128 96" />
-        <text className="tut-label tut-hazard-text" x="186" y="58">
-          ✕
-        </text>
-        <text className="tut-label tut-caption" x="120" y="114">
-          a crash resets the run
-        </text>
-      </svg>
-    ),
+    art: <TutorialScene scene="crash" />,
     body: (
       <>
         <p>
@@ -179,25 +128,7 @@ const STEPS: Step[] = [
   },
   {
     title: 'Tricks and objectives',
-    art: (
-      <svg viewBox="0 0 240 120" className="tut-art-svg" aria-hidden="true">
-        <path className="tut-ink" d="M8 100 L232 100" />
-        <path className="tut-trail" d="M40 96 C 70 20, 150 20, 180 90" />
-        <path className="tut-hazard" d="M96 40 a14 14 0 1 1 28 0" />
-        <path className="tut-hazard" d="M124 40 l-6 -5 M124 40 l-7 4" />
-        <text className="tut-label" x="110" y="68">
-          +50
-        </text>
-        <rect className="tut-keycap" x="176" y="12" width="14" height="14" rx="3" />
-        <text className="tut-label" x="213" y="24">
-          Finish
-        </text>
-        <rect className="tut-keycap" x="176" y="32" width="14" height="14" rx="3" />
-        <text className="tut-label" x="206" y="44">
-          Time
-        </text>
-      </svg>
-    ),
+    art: <TutorialScene scene="trick" />,
     body: (
       <ul className="tut-keys">
         <li>
@@ -248,19 +179,7 @@ const STEPS: Step[] = [
   },
   {
     title: 'Level editor',
-    art: (
-      <svg viewBox="0 0 240 120" className="tut-art-svg" aria-hidden="true">
-        <rect className="tut-frame" x="6" y="6" width="228" height="108" rx="8" />
-        <path className="tut-ink" d="M22 84 C 60 84, 80 60, 120 66 S 180 92, 220 70" />
-        <circle className="tut-spawn" cx="48" cy="72" r="8" />
-        <text className="tut-label" x="48" y="76">
-          S
-        </text>
-        <path className="tut-ink" d="M196 70 L196 30" />
-        <path className="tut-flag" d="M196 30 L220 38 L196 46 Z" />
-        <path className="tut-trail" d="M60 40 Q 90 20 110 44" />
-      </svg>
-    ),
+    art: <TutorialScene scene="editor" />,
     body: (
       <ul className="tut-keys">
         <li>
