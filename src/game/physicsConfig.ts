@@ -46,7 +46,7 @@ export const PHYSICS = {
 
   jump: {
     maxChargeSeconds: 0.7,
-    minSpeed: 360,
+    minSpeed: 270,
     maxSpeed: 780,
     /** Weight of world-up against the contact normal in the jump direction (1 - this goes to the normal). */
     worldUpWeight: 0.7,

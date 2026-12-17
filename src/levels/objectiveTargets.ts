@@ -8,11 +8,11 @@ import type { LevelObjectives } from './levelTypes';
  */
 export const OBJECTIVE_TARGETS: Readonly<Record<string, LevelObjectives>> = {
   // World 1: Notebook
-  'builtin-1': { timeLimit: 11, scoreTarget: 100 },
-  'builtin-2': { timeLimit: 17, scoreTarget: 150 },
-  'builtin-9': { timeLimit: 16, scoreTarget: 100 },
-  'builtin-3': { timeLimit: 13, scoreTarget: 150 },
-  'builtin-16': { timeLimit: 42, scoreTarget: 300 },
+  'builtin-1': { timeLimit: 5, scoreTarget: 400 },
+  'builtin-2': { timeLimit: 5, scoreTarget: 400 },
+  'builtin-9': { timeLimit: 8, scoreTarget: 400 },
+  'builtin-3': { timeLimit: 8, scoreTarget: 300 },
+  'builtin-16': { timeLimit: 9, scoreTarget: 300 },
   'builtin-23': { timeLimit: 38, scoreTarget: 200 },
   'builtin-24': { timeLimit: 30, scoreTarget: 150 },
   'builtin-25': { timeLimit: 40, scoreTarget: 300 },
@@ -27,6 +27,7 @@ export const OBJECTIVE_TARGETS: Readonly<Record<string, LevelObjectives>> = {
   'builtin-10': { timeLimit: 9, scoreTarget: 100 },
   'builtin-14': { timeLimit: 10, scoreTarget: 100 },
   'builtin-12': { timeLimit: 14, scoreTarget: 150 },
+  'builtin-40': { timeLimit: 50, scoreTarget: 200 },
   'builtin-18': { timeLimit: 155, scoreTarget: 600 },
   // World 3: Legal Pad
   'builtin-11': { timeLimit: 20, scoreTarget: 100 },
@@ -35,6 +36,7 @@ export const OBJECTIVE_TARGETS: Readonly<Record<string, LevelObjectives>> = {
   'builtin-34': { timeLimit: 60, scoreTarget: 500 },
   'builtin-35': { timeLimit: 95, scoreTarget: 400 },
   'builtin-36': { timeLimit: 90, scoreTarget: 450 },
+  'builtin-41': { timeLimit: 65, scoreTarget: 250 },
   'builtin-19': { timeLimit: 110, scoreTarget: 600 },
   // World 4: Blueprint
   'builtin-20': { timeLimit: 75, scoreTarget: 400 },
@@ -44,5 +46,6 @@ export const OBJECTIVE_TARGETS: Readonly<Record<string, LevelObjectives>> = {
   'builtin-39': { timeLimit: 110, scoreTarget: 600 },
   'builtin-5': { timeLimit: 18, scoreTarget: 250 },
   'builtin-15': { timeLimit: 12, scoreTarget: 200 },
+  'builtin-42': { timeLimit: 62, scoreTarget: 300 },
   'builtin-22': { timeLimit: 140, scoreTarget: 700 },
 };

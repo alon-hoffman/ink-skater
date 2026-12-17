@@ -68,11 +68,11 @@ describe('progress storage', () => {
 });
 
 describe('worlds', () => {
-  it('there are four worlds holding 34 built-in levels: 10, 9, 7 and 8', () => {
+  it('there are four worlds holding 37 built-in levels: 10, 10, 8 and 9', () => {
     expect(WORLDS.map((w) => w.paper)).toEqual(['lined', 'graph', 'legal', 'blueprint']);
-    expect(WORLDS.map((w) => w.levelIds.length)).toEqual([10, 9, 7, 8]);
-    expect(BUILT_IN_LEVELS).toHaveLength(34);
-    expect(new Set(BUILT_IN_LEVELS.map((l) => l.id)).size).toBe(34);
+    expect(WORLDS.map((w) => w.levelIds.length)).toEqual([10, 10, 8, 9]);
+    expect(BUILT_IN_LEVELS).toHaveLength(37);
+    expect(new Set(BUILT_IN_LEVELS.map((l) => l.id)).size).toBe(37);
   });
 
   it('every level belongs to exactly one world and has objectives', () => {
